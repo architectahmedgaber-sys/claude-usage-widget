@@ -162,7 +162,8 @@ private fun SessionCard(limit: Limit, now: Long, s: Settings) {
     SectionCard {
         Label(tt("الخمس ساعات", "5-hour limit"))
         Gap(8)
-        GaugeDial((shown / 100.0).toFloat(), null, color)
+        val expected = PaceCalc.expected(limit, now, PaceCalc.SESSION_MS)
+        GaugeDial((shown / 100.0).toFloat(), expected?.let { (it / 100.0).toFloat() }, color)
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.Bottom,

@@ -37,6 +37,15 @@ class GeminiTest {
         assertEquals("SID=x", json)
     }
 
+    @Test fun expectedUseCountsFromWindowStart() {
+        val now = 1_000_000_000_000L
+        val half = Limit(10.0, now + PaceCalc.SESSION_MS / 2)
+        assertEquals(50.0, PaceCalc.expected(half, now, PaceCalc.SESSION_MS)!!, 0.001)
+        assertEquals(25.0, PaceCalc.expected(Limit(0.0, now + PaceCalc.WEEK_MS * 3 / 4), now, PaceCalc.WEEK_MS)!!, 0.001)
+        assertEquals(null, PaceCalc.expected(Limit(0.0, now - 1), now, PaceCalc.WEEK_MS))
+        assertEquals(null, PaceCalc.expected(Limit(0.0, null), now, PaceCalc.WEEK_MS))
+    }
+
     @Test fun pageScriptCookiesAreNotEnough() {
         assertFalse(GeminiCookies.hasSession(GeminiCookies.normalize("NID=1; _ga=2")))
     }

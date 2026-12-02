@@ -20,6 +20,18 @@ data class Pace(
 object PaceCalc {
     const val DAY_MS = 24L * 60 * 60 * 1000
     const val WEEK_MS = 7 * DAY_MS
+    const val SESSION_MS = 5L * 60 * 60 * 1000
+
+    /**
+     * How much of a window you should have used by now if you spread it evenly over its length (0..100), counted
+     * in minutes from the moment the window started (its reset time minus its length). Null when the reset time
+     * is unknown or already passed.
+     */
+    fun expected(limit: Limit?, nowMs: Long, windowMs: Long): Double? {
+        val reset = limit?.resetsAtMs ?: return null
+        if (reset <= nowMs) return null
+        return ((nowMs - (reset - windowMs)).toDouble() / windowMs).coerceIn(0.0, 1.0) * 100.0
+    }
 
     /** The week starts 7 days before the weekly reset. Returns null when the reset time is unknown or already passed. */
     fun compute(weekly: Limit, nowMs: Long, tolerance: Double = 3.0): Pace? {

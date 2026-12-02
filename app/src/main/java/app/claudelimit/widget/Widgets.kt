@@ -84,7 +84,7 @@ fun buildItems(kind: String, session: Limit?, weekly: Limit?, s: Settings, now: 
     }
 
     val pace = weekly?.let { PaceCalc.compute(it, now) }
-    val sessionItem = session?.let { limitItem(Tx.t("5 ساعات", "5 hours"), it, null, 10) }
+    val sessionItem = session?.let { limitItem(Tx.t("5 ساعات", "5 hours"), it, PaceCalc.expected(it, now, PaceCalc.SESSION_MS), 10) }
     val weekItem = weekly?.let { limitItem(Tx.t("الأسبوع", "Weekly"), it, pace?.expectedUsed, 7) }
     return when (kind) {
         Kind.SESSION -> listOfNotNull(sessionItem)
@@ -103,16 +103,19 @@ fun buildGeminiItems(u: GeminiUsage?, s: Settings, now: Long): List<DrawItem> {
         val r = l.resetsAtMs
         return if (r != null && r <= now) Limit(0.0, null) else l
     }
-    fun item(title: String, l: Limit, segs: Int): DrawItem {
+    fun item(title: String, l: Limit, windowMs: Long, segs: Int): DrawItem {
+        val expected = PaceCalc.expected(l, now, windowMs)
         val r = l.resetsAtMs
         val sub = if (s.showReset && r != null) {
             Tx.t("فاضل ${TimeText.left(r - now, true)} على التجديد", "${TimeText.left(r - now, false)} until reset")
         } else ""
-        return DrawItem(title, "${l.usedPercent.roundToInt()}%", (l.usedPercent / 100.0).toFloat().coerceIn(0f, 1f), levelOf(l.usedPercent), null, sub, "", segs)
+        return DrawItem(title, "${l.usedPercent.roundToInt()}%", (l.usedPercent / 100.0).toFloat().coerceIn(0f, 1f), levelOf(l.usedPercent),
+            expected?.let { (it / 100.0).toFloat() }, sub,
+            expected?.let { Tx.t("المفروض ${it.roundToInt()}%", "expected ${it.roundToInt()}%") } ?: "", segs)
     }
     return listOfNotNull(
-        fresh(u?.fiveHour)?.let { item(Tx.t("5 ساعات", "5 hours"), it, 10) },
-        fresh(u?.weekly)?.let { item(Tx.t("الأسبوع", "Weekly"), it, 7) },
+        fresh(u?.fiveHour)?.let { item(Tx.t("5 ساعات", "5 hours"), it, PaceCalc.SESSION_MS, 10) },
+        fresh(u?.weekly)?.let { item(Tx.t("الأسبوع", "Weekly"), it, PaceCalc.WEEK_MS, 7) },
     )
 }
 
