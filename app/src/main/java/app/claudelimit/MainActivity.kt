@@ -101,8 +101,11 @@ class MainActivity : ComponentActivity() {
     /** Opening the app (or coming back to it) reads fresh numbers if the last try was a while ago. */
     override fun onStart() {
         super.onStart()
+        GemStore.init(this)
         val st = Store.state.value
-        if (st.signedIn && System.currentTimeMillis() - st.lastAttemptMs > 2 * 60_000L) RefreshWorker.refreshNow(this)
+        val g = GemStore.state.value
+        val stale = System.currentTimeMillis() - minOf(st.lastAttemptMs.takeIf { st.signedIn } ?: Long.MAX_VALUE, g.lastAttemptMs.takeIf { g.signedIn } ?: Long.MAX_VALUE) > 2 * 60_000L
+        if ((st.signedIn || g.signedIn) && stale) RefreshWorker.refreshNow(this)
     }
 }
 

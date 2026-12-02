@@ -2,6 +2,8 @@
     <string name="app_name">Claude Limit</string>
     <string name="widget_session">5 hours</string>
     <string name="widget_week">Weekly</string>
+    <string name="widget_gemini">Gemini</string>
+    <string name="widget_gemini_desc">How much of your Gemini limits (5 hours and weekly) you used, in blue</string>
     <string name="widget_all">All in one</string>
     <string name="widget_session_desc">How much of your 5-hour limit you used and when it resets</string>
     <string name="widget_week_desc">How much of your weekly limit you used and when it resets</string>

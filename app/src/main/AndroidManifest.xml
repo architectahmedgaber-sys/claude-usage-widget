@@ -66,5 +66,10 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_all" />
         </receiver>
+        <receiver android:name=".widget.GeminiWidgetReceiver" android:exported="true" android:label="@string/widget_gemini">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_gemini" />
+        </receiver>
+        <activity android:name=".GeminiLoginActivity" android:exported="false" />
     </application>
 </manifest>

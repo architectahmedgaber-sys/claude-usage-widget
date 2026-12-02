@@ -18,7 +18,11 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import app.claudelimit.R
+import app.claudelimit.GemStore
 import app.claudelimit.Store
+import app.claudelimit.core.GeminiException
+import app.claudelimit.core.GeminiParser
+import app.claudelimit.net.GeminiClient
 import app.claudelimit.core.UsageParser
 import app.claudelimit.net.FetchException
 import app.claudelimit.net.FetchKind
@@ -34,9 +38,19 @@ object Refresher {
     suspend fun run(context: Context) {
         val app = context.applicationContext
         Store.init(app)
-        if (!Store.state.value.signedIn) return
+        GemStore.init(app)
+        if (!Store.state.value.signedIn && !GemStore.state.value.signedIn) return
         if (!mutex.tryLock()) return
         try {
+            if (Store.state.value.signedIn) claude(app)
+            if (GemStore.state.value.signedIn) gemini(app)
+            Widgets.updateAll(app)
+        } finally {
+            mutex.unlock()
+        }
+    }
+
+    private suspend fun claude(app: Context) {
             try {
                 val r = WebFetcher.fetch(app, Store.state.value.org)
                 // Keep the last good numbers if what came back is not usage data.
@@ -57,9 +71,23 @@ object Refresher {
             } catch (e: Exception) {
                 Store.saveError(app, "OTHER:${e.javaClass.simpleName}")
             }
-            Widgets.updateAll(app)
-        } finally {
-            mutex.unlock()
+    }
+
+    /** Gemini is read apart from Claude, so a problem with one never hides the other's numbers. */
+    private suspend fun gemini(app: Context) {
+        try {
+            val body = GeminiClient.fetch(GemStore.cookie(app))
+            GeminiParser.parse(body)
+            GemStore.saveUsage(app, body)
+        } catch (e: GeminiException) {
+            if (e.kind == "SESSION") GemStore.sessionEnded(app) else GemStore.saveError(app, "OTHER:format")
+        } catch (e: FetchException) {
+            if (e.kind == FetchKind.SESSION) GemStore.sessionEnded(app)
+            else GemStore.saveError(app, if (e.kind == FetchKind.NETWORK) "NETWORK" else "OTHER:${e.message}")
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            GemStore.saveError(app, "OTHER:${e.javaClass.simpleName}")
         }
     }
 }

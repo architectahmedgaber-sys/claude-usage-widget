@@ -1,5 +1,6 @@
 package app.claudelimit.ui
 
+import android.content.Intent
 import android.webkit.CookieManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,6 +33,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import app.claudelimit.BuildConfig
+import app.claudelimit.GemStore
+import app.claudelimit.GeminiLoginActivity
 import app.claudelimit.Settings
 import app.claudelimit.Store
 import app.claudelimit.StoreState
@@ -151,6 +155,22 @@ fun SettingsScreen(s: Settings, state: StoreState, signedIn: Boolean, onBack: ()
             }
 
             SectionCard {
+                val gem by GemStore.state.collectAsState()
+                Label(tt("حساب Gemini", "Gemini account"))
+                Gap(8)
+                if (gem.signedIn) {
+                    OutlinedButton(onClick = {
+                        GemStore.signOut(context)
+                        scope.launch { Widgets.updateAll(context) }
+                    }) { Text(tt("افصل حساب Gemini وامسح أرقامه", "Disconnect Gemini and clear its numbers")) }
+                } else {
+                    Button(onClick = { context.startActivity(Intent(context, GeminiLoginActivity::class.java)) }) {
+                        Text(tt("اربط حساب Gemini", "Connect Gemini"))
+                    }
+                }
+            }
+
+            SectionCard {
                 Label(tt("عن التطبيق", "About"))
                 Gap(4)
                 Text(tt("النسخة ${BuildConfig.VERSION_NAME}", "Version ${BuildConfig.VERSION_NAME}"))
@@ -237,6 +257,10 @@ private fun WidgetLookCard(s: Settings, state: StoreState, change: ((Settings) -
         Text(tt("الكل في ويدجت", "All in one"))
         Gap(6)
         Choices(WidgetStyles.names, s.styleAll, { styleName(it) }) { v -> change { it.copy(styleAll = v) } }
+        Gap(12)
+        Text(tt("ويدجت Gemini الزرقا", "Gemini widget (blue)"))
+        Gap(6)
+        Choices(WidgetStyles.names, s.styleGemini, { styleName(it) }) { v -> change { it.copy(styleGemini = v) } }
         Gap(14)
         Text(tt("الألوان", "Colours"))
         Gap(6)

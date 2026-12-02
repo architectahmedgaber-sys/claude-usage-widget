@@ -11,3 +11,14 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 documentation files, to deal in it without restriction, subject to the inclusion of its copyright notice and
 permission notice in all copies or substantial portions of it. The software is provided "as is", without
 warranty of any kind.
+
+Gemini Quota (https://github.com/rudesssolo/gemini-quota)
+MIT License, Copyright (c) 2026 Marco Flavio Gemello
+  - the idea of reading the Gemini 5-hour and weekly limits from the signed-in web session
+  - the shape of the usage query and its answer (pools GXU_FIVE_HOURLY and GXU_WEEKLY), and the cookie-import sign-in
+  - the Gemini code here is written new for this app
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of that software and associated
+documentation files, to deal in it without restriction, subject to the inclusion of its copyright notice and
+permission notice in all copies or substantial portions of it. The software is provided "as is", without
+warranty of any kind.

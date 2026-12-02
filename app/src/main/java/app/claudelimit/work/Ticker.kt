@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
+import app.claudelimit.GemStore
 import app.claudelimit.Store
 
 /**
@@ -49,9 +50,10 @@ object Ticker {
 class TickReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Store.init(context)
+        GemStore.init(context)
         val minutes = Store.settings.value.refreshMinutes
         if (minutes >= 15) return
         Ticker.arm(context, minutes)
-        if (Store.state.value.signedIn) RefreshWorker.refreshNow(context, replace = false)
+        if (Store.state.value.signedIn || GemStore.state.value.signedIn) RefreshWorker.refreshNow(context, replace = false)
     }
 }

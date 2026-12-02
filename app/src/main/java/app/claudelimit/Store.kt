@@ -16,6 +16,7 @@ data class Settings(
     val styleSession: String = "RINGS",
     val styleWeek: String = "BATTERIES",
     val styleAll: String = "BARS",
+    val styleGemini: String = "BARS",
     val showSession: Boolean = true,
     val showWeek: Boolean = true,
     val showReset: Boolean = true,
@@ -64,6 +65,7 @@ object Store {
             styleSession = p.getString("styleSession", d.styleSession) ?: d.styleSession,
             styleWeek = p.getString("styleWeek", d.styleWeek) ?: d.styleWeek,
             styleAll = p.getString("styleAll", d.styleAll) ?: d.styleAll,
+            styleGemini = p.getString("styleGemini", d.styleGemini) ?: d.styleGemini,
             showSession = p.getBoolean("showSession", d.showSession),
             showWeek = p.getBoolean("showWeek", d.showWeek),
             showReset = p.getBoolean("showReset", d.showReset),
@@ -91,6 +93,7 @@ object Store {
             .putString("styleSession", s.styleSession)
             .putString("styleWeek", s.styleWeek)
             .putString("styleAll", s.styleAll)
+            .putString("styleGemini", s.styleGemini)
             .putBoolean("showSession", s.showSession)
             .putBoolean("showWeek", s.showWeek)
             .putBoolean("showReset", s.showReset)

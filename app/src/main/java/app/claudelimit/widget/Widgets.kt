@@ -13,6 +13,7 @@ import app.claudelimit.Settings
 import app.claudelimit.Store
 import app.claudelimit.StoreState
 import app.claudelimit.Tx
+import app.claudelimit.core.GeminiUsage
 import app.claudelimit.core.Limit
 import app.claudelimit.core.PaceCalc
 import app.claudelimit.core.TimeText
@@ -25,6 +26,7 @@ object Widgets {
         SessionWidget().updateAll(context)
         WeekWidget().updateAll(context)
         AllWidget().updateAll(context)
+        GeminiWidget().updateAll(context)
     }
 }
 
@@ -65,6 +67,7 @@ object Kind {
     const val SESSION = "SESSION"
     const val WEEK = "WEEK"
     const val ALL = "ALL"
+    const val GEMINI = "GEMINI"
 }
 
 /** Turns the numbers into the things a widget draws, following the person's choices. */
@@ -93,7 +96,28 @@ fun buildItems(kind: String, session: Limit?, weekly: Limit?, s: Settings, now: 
     }
 }
 
+/** The Gemini widget: the 5-hour and weekly windows, as numbers of use. A window whose reset time has passed starts again at 0. */
+fun buildGeminiItems(u: GeminiUsage?, s: Settings, now: Long): List<DrawItem> {
+    fun fresh(l: Limit?): Limit? {
+        if (l == null) return null
+        val r = l.resetsAtMs
+        return if (r != null && r <= now) Limit(0.0, null) else l
+    }
+    fun item(title: String, l: Limit, segs: Int): DrawItem {
+        val r = l.resetsAtMs
+        val sub = if (s.showReset && r != null) {
+            Tx.t("فاضل ${TimeText.left(r - now, true)} على التجديد", "${TimeText.left(r - now, false)} until reset")
+        } else ""
+        return DrawItem(title, "${l.usedPercent.roundToInt()}%", (l.usedPercent / 100.0).toFloat().coerceIn(0f, 1f), levelOf(l.usedPercent), null, sub, "", segs)
+    }
+    return listOfNotNull(
+        fresh(u?.fiveHour)?.let { item(Tx.t("5 ساعات", "5 hours"), it, 10) },
+        fresh(u?.weekly)?.let { item(Tx.t("الأسبوع", "Weekly"), it, 7) },
+    )
+}
+
 fun styleFor(kind: String, s: Settings): String = when (kind) {
+    Kind.GEMINI -> s.styleGemini
     Kind.SESSION -> s.styleSession
     Kind.WEEK -> s.styleWeek
     else -> s.styleAll

@@ -45,6 +45,14 @@ object Palettes {
         onFill = 0xFFF4EEE1.toInt(), marker = 0xFFD6342C.toInt(),
     )
 
+    /** Gemini widgets always use blue, so they are told apart from the amber Claude ones at a glance. */
+    val gemini = Pal(
+        "GEMINI", true,
+        bg = 0xFF0B1220.toInt(), ink = 0xFFE8EEFC.toInt(), sub = 0xFF8A9BB8.toInt(), track = 0xFF1F2D47.toInt(),
+        good = 0xFF4F8FFF.toInt(), warn = 0xFF9A7BFF.toInt(), bad = 0xFFFF5C7A.toInt(),
+        onFill = 0xFF04112B.toInt(), marker = 0xFFFFFFFF.toInt(),
+    )
+
     fun get(name: String): Pal = when (name) {
         "TEAL" -> teal
         "VIOLET" -> violet
